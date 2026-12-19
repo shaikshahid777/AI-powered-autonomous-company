@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="34" viewBox="0 0 1200 34" role="img" aria-label="Decorative cyan and indigo workflow divider">
+  <style><![CDATA[
+    @keyframes dashDrift { to { stroke-dashoffset: -48; } }
+    .moving-dots { animation: dashDrift 8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .moving-dots { animation:none; } }
+  ]]></style>
   <defs><linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4F46E5" stop-opacity="0"/><stop offset=".25" stop-color="#4F46E5" stop-opacity=".7"/><stop offset=".5" stop-color="#06B6D4"/><stop offset=".75" stop-color="#4F46E5" stop-opacity=".7"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></linearGradient></defs>
   <path d="M0 17H1200" stroke="url(#line)" stroke-width="1.5"/>
-  <path d="M470 17h80m100 0h80" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 9" opacity=".8"/>
+  <path class="moving-dots" d="M470 17h80m100 0h80" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 9" opacity=".8"/>
   <circle cx="600" cy="17" r="4" fill="#06B6D4"/><circle cx="600" cy="17" r="9" fill="none" stroke="#06B6D4" stroke-opacity=".25"/>
 </svg>
