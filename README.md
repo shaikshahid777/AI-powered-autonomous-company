@@ -43,25 +43,25 @@ The pipeline separates task intake, authorization, execution, final authorizatio
 
 ```mermaid
 flowchart TD
-    CEO["CEO / Client"] --> INTAKE["1 · Task Intake & Routing<br/>POST /ceo-task-intake"]
-    INTAKE -->|research + classify| DB[("Supabase<br/>company_tasks")]
-    DB --> APPROVAL["2 · CEO Approval Gate<br/>POST /ceo-task-approval"]
-    APPROVAL -->|approved| EXEC["3 · Multi-Agent Execution<br/>POST /company-task-execution"]
-    APPROVAL -->|rejected| HOLD["Rejected / held"]
+    CEO["CEO / Client"] --> INTAKE["1. Task Intake and Routing - POST /ceo-task-intake"]
+    INTAKE -->|research and classify| DB[("Supabase company_tasks")]
+    DB --> APPROVAL["2. CEO Approval Gate - POST /ceo-task-approval"]
+    APPROVAL -->|approved| EXEC["3. Multi-Agent Execution - POST /company-task-execution"]
+    APPROVAL -->|rejected| HOLD["Rejected or held"]
     EXEC --> ROUTE{"Department"}
     ROUTE --> M["Marketing Agent"]
     ROUTE --> S["Sales Agent"]
     ROUTE --> D["Development Agent"]
-    M --> MR["Review → Correction → Final QA"]
-    S --> SR["Review → Correction → Final QA"]
-    D --> DR["Technical Review → Correction → Final QA"]
+    M --> MR["Review, Correction, Final QA"]
+    S --> SR["Review, Correction, Final QA"]
+    D --> DR["Technical Review, Correction, Final QA"]
     MR -->|awaiting CEO sign-off| DB
     SR -->|awaiting CEO sign-off| DB
     DR -->|awaiting CEO sign-off| DB
-    DB --> SIGN["4 · CEO Final Sign-off"]
+    DB --> SIGN["4. CEO Final Sign-off"]
     SIGN -->|approved| DONE["Completed"]
-    SIGN -->|not approved / held| HOLD
-    DB --> DASH["5 · Live CEO Dashboard<br/>GET /ceo-dashboard"]
+    SIGN -->|not approved or held| HOLD
+    DB --> DASH["5. Live CEO Dashboard - GET /ceo-dashboard"]
     DONE --> DB
 ```
 
@@ -71,11 +71,11 @@ flowchart TD
 
 | Stage | Workflow export | Webhook / interface | AI model and tools | State / responsibility |
 | --- | --- | --- | --- | --- |
-| 1. Task intake and routing | [AI Company – Task Management System %282%29.json](./AI%20Company%20%E2%80%93%20Task%20Management%20System%20%282%29.json) | `POST /ceo-task-intake` | Gemini 3.5 Flash Lite; Tavily Search tool | Validates the request, enriches it with research, routes by department and creates a `company_tasks` row. |
-| 2. CEO approval gate | [AI Company – CEO Approval System %281%29.json](./AI%20Company%20%E2%80%93%20CEO%20Approval%20System%20%281%29.json) | `POST /ceo-task-approval` | No model; deterministic webhook + Supabase operations | Records the CEO's approve/reject decision and feedback. Only approved work should proceed. |
-| 3. Execution and QA | [AI Company – Task Execution System %281%29.json](./AI%20Company%20%E2%80%93%20Task%20Execution%20System%20%281%29.json) | `POST /company-task-execution` | Gemini 2.5 Flash (Development agent); Gemini 3.5 Flash Lite (Marketing, Sales and QA/correction agents) | Runs the selected department branch, reviewer feedback, correction and final QA; stores the deliverable and awaits CEO sign-off. |
+| 1. Task intake and routing | [AI Company – Task Management System (2).json](./AI%20Company%20%E2%80%93%20Task%20Management%20System%20%282%29.json) | `POST /ceo-task-intake` | Gemini 3.5 Flash Lite; Tavily Search tool | Validates the request, enriches it with research, routes by department and creates a `company_tasks` row. |
+| 2. CEO approval gate | [AI Company – CEO Approval System (1).json](./AI%20Company%20%E2%80%93%20CEO%20Approval%20System%20%281%29.json) | `POST /ceo-task-approval` | No model; deterministic webhook + Supabase operations | Records the CEO's approve/reject decision and feedback. Only approved work should proceed. |
+| 3. Execution and QA | [AI Company – Task Execution System (1).json](./AI%20Company%20%E2%80%93%20Task%20Execution%20System%20%281%29.json) | `POST /company-task-execution` | Gemini 2.5 Flash (Development agent); Gemini 3.5 Flash Lite (Marketing, Sales and QA/correction agents) | Runs the selected department branch, reviewer feedback, correction and final QA; stores the deliverable and awaits CEO sign-off. |
 | 4. Final sign-off | [CEO Final Sign-off.json](./CEO%20Final%20Sign-off.json) | Exported webhook path field: `=CEO Final Sign-off` | No model; deterministic Supabase update | Marks approved work as completed. **Normalize this webhook path in n8n** (recommended: `ceo-final-signoff`) before using it in a production URL. |
-| 5. CEO dashboard | [AI Company – CEO Dashboard %281%29.json](./AI%20Company%20%E2%80%93%20CEO%20Dashboard%20%281%29.json) | `GET /ceo-dashboard` | Python code node; no LLM | Reads task records and returns an HTML dashboard with status totals, department counts and recent tasks. |
+| 5. CEO dashboard | [AI Company – CEO Dashboard (1).json](./AI%20Company%20%E2%80%93%20CEO%20Dashboard%20%281%29.json) | `GET /ceo-dashboard` | Python code node; no LLM | Reads task records and returns an HTML dashboard with status totals, department counts and recent tasks. |
 
 ### Department execution model
 
@@ -259,11 +259,11 @@ Use the task ID returned by intake for the approval and final sign-off requests.
 │   └── flow-divider.svg
 ├── screenshots/
 │   └── 8 PNG implementation captures
-├── AI Company – Task Management System %282%29.json
-├── AI Company – CEO Approval System %281%29.json
-├── AI Company – Task Execution System %281%29.json
+├── AI Company – Task Management System (2).json
+├── AI Company – CEO Approval System (1).json
+├── AI Company – Task Execution System (1).json
 ├── CEO Final Sign-off.json
-├── AI Company – CEO Dashboard %281%29.json
+├── AI Company – CEO Dashboard (1).json
 ├── LICENSE
 └── README.md
 ```
