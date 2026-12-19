@@ -1,0 +1,330 @@
+{
+  "name": "AI Company – CEO Approval System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ceo-task-approval",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3cc39522-f98d-4323-b20a-56bb522ec8bc",
+      "name": "Webhook",
+      "webhookId": "5e16e180-9dbc-4253-8709-162477f25a76"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        -48
+      ],
+      "id": "506fdb13-6def-4777-97e3-759033c7f3bc",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9b7fe8e7-1a5d-4887-a34e-55515aec687d",
+              "leftValue": "={{ $json.body.task_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a4311265-107c-4ee4-bc41-ef97d44eca57",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8be96757-d741-432e-a4dd-176464b0b3e1",
+              "leftValue": "={{ $json.body.approval_status }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c0d626a7-a0d2-44ba-a697-3f59c029eff4",
+              "leftValue": "={{ $json.body.approval_status }}",
+              "rightValue": "rejected",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "657b673d-4d44-4eba-a89a-e15c3c6bf099",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "company_tasks",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.body.task_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -32
+      ],
+      "id": "10fd75c8-3631-4728-8a80-4c84ace59587",
+      "name": "Get a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8vO4xeB1tFd7lf8J",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "aa262ab2-0625-4afd-b181-7c9411f801cf",
+              "leftValue": "={{ $json.approval_status }}",
+              "rightValue": "={{ $json.approval_status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "1e87277b-90c9-408b-8716-3bac960db9df",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "company_tasks",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "approval_status",
+              "fieldValue": "={{ $('Webhook').first().json.body.approval_status }}"
+            },
+            {
+              "fieldId": "approved_by",
+              "fieldValue": "CEO"
+            },
+            {
+              "fieldId": "approved_at",
+              "fieldValue": "={{ $now.setZone('Asia/Kolkata').toISO() }}"
+            },
+            {
+              "fieldId": "approval_feedback",
+              "fieldValue": "={{ $('Webhook').first().json.body.approval_feedback }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -48
+      ],
+      "id": "661c9632-13a0-4272-a1b7-57cf96653923",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8vO4xeB1tFd7lf8J",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"message\": \"This task has already been processed. No changes were made.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1136,
+        112
+      ],
+      "id": "cf7acaa9-f89e-4735-b3a5-7ba3f6b193f9",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "c70a1bb6-92b9-4ec2-9e79-606903d855c7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c383dff0cf0f3dbeb8329e9ca28b06aed9b1662c72ba5b2c6624a7c25a3d5d6e"
+  },
+  "nodeGroups": [],
+  "id": "5UBErMZr3P5cPZx7",
+  "tags": []
+}
