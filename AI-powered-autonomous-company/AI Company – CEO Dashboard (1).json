@@ -1,0 +1,131 @@
+{
+  "name": "AI Company – CEO Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "ceo-dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5aee80b7-370b-4cf6-a6e6-8935de979e09",
+      "name": "Webhook",
+      "webhookId": "b062b875-eb38-44fb-943d-29912ad24697"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "company_tasks",
+        "returnAll": true,
+        "orderBy": "created_at.desc"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b54cbcb2-b469-47a4-a871-7e258c9ebb85",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8vO4xeB1tFd7lf8J",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "=text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "5076d791-7918-40cc-868f-b13d4e7340e4",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "\ndef escape(value):\n    text = str(value)\n    return (\n        text.replace(\"&\", \"&amp;\")\n            .replace(\"<\", \"&lt;\")\n            .replace(\">\", \"&gt;\")\n            .replace('\"', \"&quot;\")\n            .replace(\"'\", \"&#x27;\")\n    )\n  \n# Get all task records from Supabase\ntasks = [item[\"json\"] for item in _items]\n\ntotal = len(tasks)\n\ncompleted = sum(\n    1 for t in tasks\n    if t.get(\"workflow_status\") == \"completed\"\n)\n\npending = sum(\n    1 for t in tasks\n    if t.get(\"approval_status\") == \"pending\"\n)\n\napproved = sum(\n    1 for t in tasks\n    if t.get(\"approval_status\") == \"approved\"\n)\n\nrejected = sum(\n    1 for t in tasks\n    if t.get(\"approval_status\") == \"rejected\"\n)\n\n# Department summary\ndepartments = {}\nfor task in tasks:\n    department = task.get(\"department\") or \"Other\"\n    departments[department] = departments.get(department, 0) + 1\n\ndepartment_rows = \"\"\nfor department, count in departments.items():\n    department_rows += f\"\"\"\n    <tr>\n        <td>{escape(str(department))}</td>\n        <td>{count}</td>\n    </tr>\n    \"\"\"\n\n# Recent task records\ntask_rows = \"\"\n\nfor task in tasks[:15]:\n    title = escape(str(task.get(\"task_title\") or \"Untitled\"))\n    department = escape(str(task.get(\"department\") or \"-\"))\n    priority = escape(str(task.get(\"priority\") or \"-\"))\n    approval = escape(str(task.get(\"approval_status\") or \"-\"))\n    status = escape(str(task.get(\"workflow_status\") or \"-\"))\n\n    task_rows += f\"\"\"\n    <tr>\n        <td>{title}</td>\n        <td>{department}</td>\n        <td>{priority}</td>\n        <td>{approval}</td>\n        <td>{status}</td>\n    </tr>\n    \"\"\"\n\n# Build dashboard HTML\nhtml_page = f\"\"\"\n<!DOCTYPE html>\n<html>\n<head>\n    <title>AI Company - CEO Dashboard</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <style>\n        body {{\n            margin: 0;\n            padding: 30px;\n            background: #f3f4f6;\n            font-family: Arial, sans-serif;\n            color: #1f2937;\n        }}\n        h1 {{ margin-bottom: 5px; }}\n        .subtitle {{ color: #6b7280; margin-bottom: 25px; }}\n        .cards {{\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n            gap: 16px;\n            margin-bottom: 30px;\n        }}\n        .card {{\n            background: white;\n            padding: 22px;\n            border-radius: 12px;\n            box-shadow: 0 2px 8px #0000000d;\n        }}\n        .card h3 {{\n            font-size: 14px;\n            color: #6b7280;\n            margin: 0 0 12px;\n        }}\n        .number {{ font-size: 30px; font-weight: bold; }}\n        .section {{\n            background: white;\n            padding: 22px;\n            border-radius: 12px;\n            margin-bottom: 24px;\n            overflow-x: auto;\n        }}\n        table {{\n            width: 100%;\n            border-collapse: collapse;\n            min-width: 650px;\n        }}\n        th, td {{\n            text-align: left;\n            padding: 13px;\n            border-bottom: 1px solid #e5e7eb;\n        }}\n        th {{ background: #f9fafb; }}\n    </style>\n</head>\n<body>\n\n    <h1>AI Company CEO Dashboard</h1>\n    <p class=\"subtitle\">Live task management overview</p>\n\n    <div class=\"cards\">\n        <div class=\"card\">\n            <h3>Total Tasks</h3>\n            <div class=\"number\">{total}</div>\n        </div>\n        <div class=\"card\">\n            <h3>Completed Workflows</h3>\n            <div class=\"number\">{completed}</div>\n        </div>\n        <div class=\"card\">\n            <h3>Pending Approvals</h3>\n            <div class=\"number\">{pending}</div>\n        </div>\n        <div class=\"card\">\n            <h3>Approved Tasks</h3>\n            <div class=\"number\">{approved}</div>\n        </div>\n        <div class=\"card\">\n            <h3>Rejected Tasks</h3>\n            <div class=\"number\">{rejected}</div>\n        </div>\n    </div>\n\n    <div class=\"section\">\n        <h2>Department Overview</h2>\n        <table>\n            <tr><th>Department</th><th>Tasks</th></tr>\n            {department_rows}\n        </table>\n    </div>\n\n    <div class=\"section\">\n        <h2>Recent Tasks</h2>\n        <table>\n            <tr>\n                <th>Task</th>\n                <th>Department</th>\n                <th>Priority</th>\n                <th>Approval</th>\n                <th>Workflow</th>\n            </tr>\n            {task_rows}\n        </table>\n    </div>\n\n</body>\n</html>\n\"\"\"\n\nreturn [{\n    \"json\": {\n        \"html\": html_page,\n        \"total_tasks\": total\n    }\n}]\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8f8be2f7-1333-4592-b049-187f86a5b9a2",
+      "name": "Code in Python"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Code in Python",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in Python": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "49ca3b49-a0e2-4826-9c2d-05cca8271cc1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c383dff0cf0f3dbeb8329e9ca28b06aed9b1662c72ba5b2c6624a7c25a3d5d6e"
+  },
+  "nodeGroups": [],
+  "id": "NQOFpDnRV8UADzqL",
+  "tags": []
+}
