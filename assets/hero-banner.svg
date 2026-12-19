@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" role="img" aria-labelledby="title desc">
   <title id="title">AI-Powered Autonomous Company</title>
   <desc id="desc">A five-stage human-in-the-loop multi-agent workflow engine built with n8n, Supabase, Gemini and Tavily.</desc>
+  <style><![CDATA[
+    @keyframes dataflow { to { stroke-dashoffset: -120; } }
+    @keyframes nodePulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+    .flow-line { stroke-dasharray: 5 12; animation: dataflow 18s linear infinite; }
+    .pulse-node { animation: nodePulse 3.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .flow-line,.pulse-node { animation:none; } }
+  ]]></style>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B0F19"/><stop offset=".58" stop-color="#10182A"/><stop offset="1" stop-color="#11112A"/></linearGradient>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4F46E5" stop-opacity="0"/><stop offset=".48" stop-color="#06B6D4" stop-opacity=".8"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></linearGradient>
@@ -12,11 +19,11 @@
   <rect width="1440" height="420" rx="24" fill="url(#bg)"/>
   <rect width="1440" height="420" rx="24" fill="url(#grid)"/>
   <ellipse cx="1110" cy="210" rx="360" ry="250" fill="url(#glow)" filter="url(#blur)"/>
-  <path d="M0 350 C260 250 390 430 660 300 S1110 160 1440 250" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+  <path class="flow-line" d="M0 350 C260 250 390 430 660 300 S1110 160 1440 250" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
   <path d="M0 380 C280 290 420 440 700 330 S1120 210 1440 290" fill="none" stroke="#4F46E5" stroke-opacity=".24" stroke-width="1"/>
   <g fill="none" stroke="#06B6D4" stroke-opacity=".55" stroke-width="1.5">
     <path d="M910 82h110l28 28h120"/><path d="M1010 148h72l24-24h150"/><path d="M960 300h95l25-25h170"/>
-    <circle cx="910" cy="82" r="3" fill="#06B6D4"/><circle cx="1168" cy="110" r="3" fill="#818CF8"/><circle cx="1256" cy="124" r="3" fill="#06B6D4"/>
+    <circle class="pulse-node" cx="910" cy="82" r="3" fill="#06B6D4"/><circle class="pulse-node" cx="1168" cy="110" r="3" fill="#818CF8"/><circle class="pulse-node" cx="1256" cy="124" r="3" fill="#06B6D4"/>
     <circle cx="960" cy="300" r="3" fill="#06B6D4"/><circle cx="1250" cy="275" r="3" fill="#818CF8"/>
   </g>
   <g transform="translate(930 165)">
